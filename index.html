@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LCARS // FASA 2204 Starship Construction Yard (2nd Ed.)</title>
+<style>
+  :root {
+    --bg: #05070d;
+    --panel: #0e1322;
+    --panel-alt: #141b2f;
+    --gold: #ffaa00;
+    --orange: #ff7700;
+    --sky: #55aaff;
+    --purple: #b88cff;
+    --pink: #ff5588;
+    --green: #44dd88;
+    --text: #eef3ff;
+    --muted: #8f9bb8;
+    --border: #25304d;
+    }
+    
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    padding: 14px; line-height: 1.4;
+  }
+  .lcars-header {
+    display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px;
+  }
+  .lcars-cap {
+    width: 36px; background: var(--gold); border-radius: 22px 0 0 22px;
+  }
+  .lcars-bar {
+    flex: 1; background: var(--panel); border-top: 5px solid var(--gold);
+    border-bottom: 5px solid var(--orange); padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .lcars-title {
+    font-size: 1.25rem; font-weight: 800; letter-spacing: 1.5px; color: var(--gold); text-transform: uppercase;
+  }
+  .lcars-sub { font-size: 0.78rem; color: var(--sky); letter-spacing: 0.8px; }
+  .lcars-end {
+    width: 24px; background: var(--orange); border-radius: 0 22px 22px 0;
+  }
+
+  /* Faction Button Bar */
+  .faction-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    background: var(--panel); padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .fac-btn {
+    border: 2px solid transparent; border-radius: 999px; padding: 8px 16px;
+    font-weight: 800; font-size: 0.82rem; letter-spacing: 0.7px; cursor: pointer;
+    text-transform: uppercase; transition: 0.15s ease; color: #05070d; opacity: 0.78;
+  }
+  .fac-btn:hover { opacity: 1; transform: translateY(-1px); }
+  .fac-btn.active { opacity: 1; box-shadow: 0 0 12px rgba(255,255,255,0.35); border-color: #fff; }
+  .fac-ufp { background: #55aaff; }
+  .fac-kli { background: #ff5555; }
+  .fac-rom { background: #44dd88; }
+  .fac-gor { background: #ffaa00; }
+  .fac-ori { background: #c58aff; }
+  .fac-all { background: #ff8844; }
+
+  /* Action Bar */
+  .action-strip {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center;
+  }
+  .btn {
+    border: none; border-radius: 999px; padding: 7px 15px; font-weight: 700;
+    font-size: 0.8rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;
+    background: var(--gold); color: #05070d;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.sky { background: var(--sky); }
+  .btn.green { background: var(--green); }
+  .btn.pink { background: var(--pink); }
+  .btn.purple { background: var(--purple); }
+
+  /* Layout Grid */
+  .grid-main {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-left: 6px solid var(--gold);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .card.sky { border-left-color: var(--sky); }
+  .card.green { border-left-color: var(--green); }
+  .card.purple { border-left-color: var(--purple); }
+  .card h3 {
+    margin: 0 0 10px 0; font-size: 0.92rem; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--gold); display: flex; justify-content: space-between;
+  }
+  .card.sky h3 { color: var(--sky); }
+  .card.green h3 { color: var(--green); }
+  .card.purple h3 { color: var(--purple); }
+
+  label {
+    display: block; font-size: 0.74rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin: 7px 0 3px 0;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%; background: #080b14; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 9px; font-size: 0.84rem;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+
+  /* Weapon List */
+  .wpn-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #080b14; border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 9px; margin-top: 6px; font-size: 0.8rem;
+  }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem;
+    font-weight: 700; background: #1d2742; color: var(--sky);
+  }
+  .pill.warn { background: #4a1826; color: #ff88aa; }
+  .pill.ok { background: #133b28; color: #66ffaa; }
+
+  /* Telemetry Readout */
+  .telemetry {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; text-align: center;
+  }
+  .stat-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+  .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--gold); margin-top: 2px; }
+  .stat-val.bad { color: var(--pink); }
+  .stat-val.good { color: var(--green); }
+
+  /* Control Sheet Output */
+  .sheet-panel {
+    background: #070a12; border: 2px solid var(--sky); border-radius: 12px; padding: 14px;
+  }
+  pre {
+    margin: 0; white-space: pre-wrap; font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem; color: #d9e8ff; background: #04060b; padding: 12px;
+    border-radius: 8px; border: 1px solid #1b253d;
+  }
+  .small-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="lcars-header">
+  <div class="lcars-cap"></div>
+  <div class="lcars-bar">
+    <div>
+      <div class="lcars-title">LCARS // FASA 2204 Starship Construction Yard</div>
+      <div class="lcars-sub">Star Trek: The Role Playing Game — Ship Construction Manual (2nd Edition)</div>
+    </div>
+    <div id="activeFactionBadge" class="pill" style="font-size:0.82rem;padding:5px 12px;">FACTION: UNITED FEDERATION</div>
+  </div>
+  <div class="lcars-end"></div>
+</div>
+
+<!-- Faction Selector Buttons -->
+<div class="faction-bar">
+  <button class="fac-btn fac-ufp active" data-fac="UFP" onclick="selectFaction('UFP')">United Federation</button>
+  <button class="fac-btn fac-kli" data-fac="KLI" onclick="selectFaction('KLI')">Klingon Empire</button>
+  <button class="fac-btn fac-rom" data-fac="ROM" onclick="selectFaction('ROM')">Romulan Star Empire</button>
+  <button class="fac-btn fac-gor" data-fac="GOR" onclick="selectFaction('GOR')">Gorn Alliance</button>
+  <button class="fac-btn fac-ori" data-fac="ORI" onclick="selectFaction('ORI')">Orion Colonies</button>
+  <button class="fac-btn fac-all" data-fac="ALL" onclick="selectFaction('ALL')">Unrestricted / Kitbash</button>
+</div>
+
+<!-- Quick Action Bar -->
+<div class="action-strip">
+  <button class="btn green" onclick="randomizeLegalShip()">Randomize Legal Faction Ship</button>
+  <button class="btn sky" onclick="copyControlSheet()">Copy Control Panel Sheet</button>
+    <button class="btn" style="background:#eef3ff;color:#05070d;" onclick="window.print()">Print / PDF Sheet</button>
+  <button class="btn purple" onclick="exportShipJSON()">Export JSON</button>
+  <button class="btn purple" style="background:#9d6bff;" onclick="document.getElementById('importShipInput').click()">Import JSON</button>
+  <input type="file" id="importShipInput" accept=".json,application/json" style="display:none;" onchange="importShipJSON(event)">
+    <button class="btn pink" onclick="resetShipBuilder()">Reset Hull</button>
+  <button class="btn" style="background:var(--orange);" onclick="rollProcurementCheck()">Roll Procurement &amp; Black Market</button>
+  <button class="btn sky" onclick="rollEngineStressTest()">Test Warp Engine Stress</button>
+  <span id="validationBanner" class="pill ok">STATUS: DESIGN WITHIN FASA 2204 TOLERANCES</span>
+</div>
+
+<div id="trialsOutput" class="small-note" style="background:var(--panel);border:1px solid var(--border);border-left:5px solid var(--orange);border-radius:8px;padding:8px 12px;margin-bottom:14px;display:none;"></div>
+
+
+<!-- Live Telemetry Strip -->
+<div class="telemetry">
+  <div class="stat-box"><div class="stat-lbl">Total Mass / Limit</div><div id="statMass" class="stat-val">0 / 0 MT</div></div>
+  <div class="stat-box"><div class="stat-lbl">Superstructure (SS / Req)</div><div id="statSS" class="stat-val">0 / 0</div></div>
+  <div class="stat-box"><div class="stat-lbl">Total Power (Warp+Imp)</div><div id="statPower" class="stat-val">0 PU</div></div>
+  <div class="stat-box"><div class="stat-lbl">Movement Ratio (MPR)</div><div id="statMPR" class="stat-val">1 / 1</div></div>
+  <div class="stat-box"><div class="stat-lbl">Max Shield / WDF</div><div id="statWDF" class="stat-val">0 / 0</div></div>
+  <div class="stat-box"><div class="stat-lbl">Defense Factor (D)</div><div id="statDF" class="stat-val">0.0</div></div>
+  <div class="stat-box"><div class="stat-lbl">Combat Efficiency (CE)</div><div id="statCE" class="stat-val">0.0</div></div>
+  <div class="stat-box"><div class="stat-lbl">Total Cost</div><div id="statCost" class="stat-val">0.0 MCr</div></div>
+</div>
+
+<!-- 4-Step Construction Grid -->
+<div class="grid-main">
+  <!-- Step 1: Hull & Class -->
+  <div class="card">
+    <h3><span>01 // Hull &amp; Class Registry</span><span>STEP 1</span></h3>
+    <div class="row-2">
+      <div>
+        <label>Vessel Name &amp; Registry</label>
+        <input type="text" id="shipName" value="USS Enterprise (NCC-1701)" oninput="recalcShip()">
+      </div>
+      <div>
+        <label>Class Designation / Type</label>
+        <input type="text" id="shipTypeLabel" value="Constitution-Class Heavy Cruiser" oninput="recalcShip()">
+      </div>
+    </div>
+    <div class="row-2">
+      <div>
+        <label>FASA Ship Class (I – XX)</label>
+        <select id="shipClassSel" onchange="onClassChange()"></select>
+      </div>
+      <div>
+                <label>Hull Purpose</label>
+        <select id="hullRole" onchange="onHullRoleChange()">
+          <option value="warship" data-title="Combat: Heavy Cruiser">Combat: Heavy Cruiser</option>
+        </select>
+
+      </div>
+    </div>
+    <div class="row-2">
+      <div>
+        <label>Superstructure Points (SS)</label>
+        <input type="number" id="ssPoints" min="1" max="250" value="40" oninput="recalcShip()">
+      </div>
+      <div>
+        <label>Commissioning Year / Era</label>
+        <input type="text" id="shipEra" value="2265–2285 (Starfleet Standard)" oninput="recalcShip()">
+      </div>
+    </div>
+    <div class="small-note">1 Superstructure Point = 1,500 MT structural bracing. SS must meet or exceed total system SS Requirements.</div>
+  </div>
+
+  <!-- Step 2: Computer & Propulsion -->
+  <div class="card sky">
+    <h3><span>02 // Computer &amp; Propulsion</span><span>STEP 2</span></h3>
+    <label>Control Computer System</label>
+    <select id="compSel" onchange="recalcShip()"></select>
+
+    <div class="row-3">
+      <div>
+        <label>Warp Engine Model</label>
+        <select id="warpSel" onchange="recalcShip()"></select>
+      </div>
+      <div>
+        <label>Nacelle Qty</label>
+        <select id="warpQty" onchange="recalcShip()">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+      <div>
+        <label>Custom MPR</label>
+        <select id="mprOverride" onchange="recalcShip()">
+          <option value="auto">Auto (Class)</option>
+          <option value="0.5">1/2</option>
+          <option value="1">1/1</option>
+          <option value="2">2/1</option>
+          <option value="3">3/1</option>
+          <option value="4">4/1</option>
+          <option value="5">5/1</option>
+          <option value="6">6/1</option>
+          <option value="7">7/1</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label>Impulse Engine Model</label>
+        <select id="impSel" onchange="recalcShip()"></select>
+      </div>
+      <div>
+        <label>Impulse Qty</label>
+        <select id="impQty" onchange="recalcShip()">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+        </select>
+      </div>
+    </div>
+    <div id="propNote" class="small-note">Warp &amp; Impulse output automatically calculates Movement Point Ratio (MPR).</div>
+  </div>
+
+  <!-- Step 3: Shields, Cloaking & Crew -->
+  <div class="card green">
+    <h3><span>03 // Shields, Cloaking &amp; Crew</span><span>STEP 3</span></h3>
+    <label>Deflector Shield Generator</label>
+    <select id="shieldSel" onchange="recalcShip()"></select>
+
+    <label>Cloaking Device (Optional)</label>
+    <select id="cloakSel" onchange="recalcShip()"></select>
+
+    <div class="row-2">
+      <div>
+        <label>Crew Complement</label>
+        <input type="number" id="crewCount" min="1" max="5000" value="430" oninput="recalcShip()">
+      </div>
+      <div>
+        <label>Troops / Security</label>
+        <input type="number" id="troopCount" min="0" max="2000" value="50" oninput="recalcShip()">
+      </div>
+    </div>
+    <div id="shieldNote" class="small-note">Shield Maximum Strength scales directly with Ship Class (I–XX).</div>
+  </div>
+
+  <!-- Step 4: Weapons Bay -->
+  <div class="card purple">
+    <h3><span>04 // Tactical Weapons Bay</span><span>STEP 4</span></h3>
+    <div class="row-3">
+      <div>
+        <label>Weapon System</label>
+        <select id="wpnSel"></select>
+      </div>
+      <div>
+        <label>Firing Arc</label>
+        <select id="wpnArc">
+          <option value="FA">FA (Forward)</option>
+          <option value="FP/FS">FP/FS (Fwd Port/Stbd)</option>
+          <option value="F/P/S">F/P/S (Wide Fwd)</option>
+          <option value="A">A (Aft)</option>
+          <option value="A/P/S">A/P/S (Aft Broadside)</option>
+          <option value="360">360° Turret</option>
+        </select>
+      </div>
+      <div>
+        <label>Qty</label>
+        <input type="number" id="wpnQty" min="1" max="12" value="2">
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px;">
+      <button class="btn purple" onclick="addWeaponMount()">+ Mount Weapon</button>
+      <button class="btn pink" onclick="clearWeapons()">Clear All Weapons</button>
+    </div>
+    <div id="mountedWeaponsList"></div>
+  </div>
+</div>
+
+<!-- Live FASA Control Sheet Output -->
+<!-- Live FASA Control Sheet + Visual Tactical Arcs -->
+<div style="display:grid;grid-template-columns:minmax(310px, 390px) 1fr;gap:14px;align-items:stretch;">
+  
+    <svg id="tacticalArcSVG" viewBox="0 0 320 320" style="width:100%;max-width:340px;margin:0 auto;background:#04060b;border-radius:10px;border:1px solid #1b253d;"></svg>
+    <div id="arcLegend" class="small-note" style="text-align:center;margin-top:6px;">
+      Gold = Beam WDF | Pink = Missile WDF | Sky = Deflector Shield
+    </div>
+  </div>
+
+    <div class="sheet-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+      <strong style="color:var(--sky);letter-spacing:1px;text-transform:uppercase;">FASA Starship Tactical Control Sheet Output</strong>
+      <span class="small-note">Ready for tabletop play, VTT notes, or solo mission logs</span>
+    </div>
+    <pre id="controlSheetText"></pre>
+  </div>
+</div>
+
+<script>
+
+const FACTIONS = {
+  UFP: { name: "United Federation", prefix: "USS", hullTag: "NCC", defaultEra: "2265–2285 (Starfleet Standard)" },
+  KLI: { name: "Klingon Empire", prefix: "IKV", hullTag: "KDF", defaultEra: "2260–2285 (Imperial Klingon Fleet)" },
+  ROM: { name: "Romulan Star Empire", prefix: "RIS", hullTag: "RSE", defaultEra: "2266–2285 (Romulan Galae)" },
+  GOR: { name: "Gorn Alliance", prefix: "GVS", hullTag: "GAF", defaultEra: "2267–2285 (Gorn Hegemony Fleet)" },
+  ORI: { name: "Orion Colonies", prefix: "OSV", hullTag: "OCN", defaultEra: "2260–2285 (Orion Privateer / Syndicate)" },
+  ALL: { name: "Unrestricted / Kitbash", prefix: "CSV", hullTag: "EXP", defaultEra: "2260–2290 (Custom / Captured Hull)" }
+};
+
+const SHIP_CLASSES = [
+  { cls: "I",     minMT: 1,      maxMT: 5000,    baseMPR: 0.5, minSS: 2,   baseCost: 2.5 },
+  { cls: "II",    minMT: 5001,   maxMT: 10000,   baseMPR: 1,   minSS: 4,   baseCost: 5.0 },
+  { cls: "III",   minMT: 10001,  maxMT: 20000,   baseMPR: 1,   minSS: 8,   baseCost: 10.0 },
+  { cls: "IV",    minMT: 20001,  maxMT: 30000,   baseMPR: 2,   minSS: 12,  baseCost: 16.0 },
+  { cls: "V",     minMT: 30001,  maxMT: 45000,   baseMPR: 2,   minSS: 16,  baseCost: 24.0 },
+  { cls: "VI",    minMT: 45001,  maxMT: 60000,   baseMPR: 3,   minSS: 22,  baseCost: 34.0 },
+  { cls: "VII",   minMT: 60001,  maxMT: 80000,   baseMPR: 3,   minSS: 28,  baseCost: 46.0 },
+  { cls: "VIII",  minMT: 80001,  maxMT: 100000,  baseMPR: 3,   minSS: 34,  baseCost: 60.0 },
+  { cls: "IX",    minMT: 100001, maxMT: 125000,  baseMPR: 3,   minSS: 40,  baseCost: 78.0 },
+  { cls: "X",     minMT: 125001, maxMT: 150000,  baseMPR: 4,   minSS: 48,  baseCost: 98.0 },
+  { cls: "XI",    minMT: 150001, maxMT: 180000,  baseMPR: 4,   minSS: 56,  baseCost: 120.0 },
+  { cls: "XII",   minMT: 180001, maxMT: 220000,  baseMPR: 4,   minSS: 65,  baseCost: 145.0 },
+  { cls: "XIII",  minMT: 220001, maxMT: 260000,  baseMPR: 5,   minSS: 74,  baseCost: 175.0 },
+  { cls: "XIV",   minMT: 260001, maxMT: 300000,  baseMPR: 5,   minSS: 84,  baseCost: 210.0 },
+  { cls: "XV",    minMT: 300001, maxMT: 350000,  baseMPR: 5,   minSS: 95,  baseCost: 250.0 },
+  { cls: "XVI",   minMT: 350001, maxMT: 400000,  baseMPR: 6,   minSS: 106, baseCost: 295.0 },
+  { cls: "XVII",  minMT: 400001, maxMT: 475000,  baseMPR: 6,   minSS: 118, baseCost: 345.0 },
+  { cls: "XVIII", minMT: 475001, maxMT: 550000,  baseMPR: 6,   minSS: 132, baseCost: 400.0 },
+  { cls: "XIX",   minMT: 550001, maxMT: 625000,  baseMPR: 7,   minSS: 146, baseCost: 465.0 },
+  { cls: "XX",    minMT: 625001, maxMT: 700000,  baseMPR: 7,   minSS: 160, baseCost: 540.0 }
+];
+
+const COMPUTERS = [
+  { id: "ufp_m1", fac: ["UFP","ORI"], name: "Duotronic M-1", mass: 500,  ssReq: 1, maxWDF: 18,  maxPower: 28,  cost: 3.0 },
+  { id: "ufp_m2", fac: ["UFP","ORI"], name: "Duotronic M-2", mass: 850,  ssReq: 2, maxWDF: 26,  maxPower: 36,  cost: 5.2 },
+  { id: "ufp_m3", fac: ["UFP","ORI"], name: "Duotronic M-3", mass: 1200, ssReq: 2, maxWDF: 36,  maxPower: 46,  cost: 7.5 },
+  { id: "ufp_m4", fac: ["UFP"],       name: "Duotronic M-4", mass: 1800, ssReq: 3, maxWDF: 54,  maxPower: 64,  cost: 12.0 },
+  { id: "ufp_m5", fac: ["UFP"],       name: "Multitronic M-5", mass: 2200, ssReq: 4, maxWDF: 72, maxPower: 84, cost: 18.5 },
+  { id: "ufp_m6", fac: ["UFP"],       name: "Duotronic M-6 (Refit)", mass: 2600, ssReq: 5, maxWDF: 96, maxPower: 110, cost: 24.0 },
+  { id: "ufp_m7", fac: ["UFP"],       name: "Duotronic M-7 (Excelsior)", mass: 3200, ssReq: 6, maxWDF: 128, maxPower: 145, cost: 32.0 },
+
+  { id: "kli_z1", fac: ["KLI","ORI"], name: "Klingon Z-1 Tactical", mass: 900,  ssReq: 2, maxWDF: 32,  maxPower: 40,  cost: 6.0 },
+  { id: "kli_z2", fac: ["KLI","ORI"], name: "Klingon Z-2 Interceptor", mass: 1250, ssReq: 2, maxWDF: 44, maxPower: 52, cost: 9.5 },
+  { id: "kli_z3", fac: ["KLI"],       name: "Klingon Z-3 Battle Comp", mass: 1600, ssReq: 3, maxWDF: 58, maxPower: 66, cost: 13.5 },
+  { id: "kli_z4", fac: ["KLI"],       name: "Klingon Z-4 Dreadnought", mass: 2050, ssReq: 4, maxWDF: 76, maxPower: 86, cost: 17.8 },
+  { id: "kli_z5", fac: ["KLI"],       name: "Klingon Z-5 Imperial Command", mass: 2400, ssReq: 5, maxWDF: 98, maxPower: 112, cost: 23.5 },
+
+  { id: "rom_r1", fac: ["ROM","ORI"], name: "Romulan R-1 Scout", mass: 750,  ssReq: 1, maxWDF: 24,  maxPower: 32,  cost: 4.8 },
+  { id: "rom_r2", fac: ["ROM","ORI"], name: "Romulan R-2 Praetor", mass: 1100, ssReq: 2, maxWDF: 34,  maxPower: 42,  cost: 7.0 },
+  { id: "rom_r3", fac: ["ROM"],       name: "Romulan R-3 Centurion", mass: 1500, ssReq: 3, maxWDF: 48, maxPower: 58, cost: 11.2 },
+  { id: "rom_r4", fac: ["ROM"],       name: "Romulan R-4 Senator", mass: 1900, ssReq: 4, maxWDF: 64,  maxPower: 74,  cost: 15.0 },
+  { id: "rom_r5", fac: ["ROM"],       name: "Romulan R-5 Galae War", mass: 2250, ssReq: 4, maxWDF: 80, maxPower: 92, cost: 19.5 },
+  { id: "rom_r6", fac: ["ROM"],       name: "Romulan R-6 Imperial", mass: 2500, ssReq: 5, maxWDF: 96,  maxPower: 110, cost: 24.0 },
+
+  { id: "gor_g1", fac: ["GOR","ORI"], name: "Gorn G-1 Patrol", mass: 950,  ssReq: 2, maxWDF: 28,  maxPower: 34,  cost: 5.5 },
+  { id: "gor_g2", fac: ["GOR","ORI"], name: "Gorn G-2 Hegemony", mass: 1300, ssReq: 2, maxWDF: 38,  maxPower: 44,  cost: 7.5 },
+  { id: "gor_g3", fac: ["GOR"],       name: "Gorn G-3 Cruiser", mass: 1750, ssReq: 3, maxWDF: 54,  maxPower: 62,  cost: 12.2 },
+  { id: "gor_g4", fac: ["GOR"],       name: "Gorn G-4 Saurian Capital", mass: 2100, ssReq: 4, maxWDF: 74, maxPower: 82, cost: 17.0 },
+  { id: "ori_o1", fac: ["ORI"],       name: "Orion O-1 Corsair Nav", mass: 700,  ssReq: 1, maxWDF: 22,  maxPower: 30,  cost: 4.5 },
+  { id: "ori_o2", fac: ["ORI"],       name: "Orion O-2 Raider Tactical", mass: 1050, ssReq: 2, maxWDF: 36,  maxPower: 44,  cost: 7.8 },
+  { id: "ori_o3", fac: ["ORI"],       name: "Orion O-3 Syndicate Hybrid", mass: 1400, ssReq: 2, maxWDF: 50, maxPower: 58, cost: 11.5 },
+  { id: "ori_o4", fac: ["ORI"],       name: "Orion O-4 Black-Market Core", mass: 1850, ssReq: 3, maxWDF: 68, maxPower: 76, cost: 16.0 }
+];
+
+const WARP_ENGINES = [
+  { id: "fwe1", fac: ["UFP","ORI"], name: "FWE-1 (Light Scout)", mass: 3500,  power: 10, ssReq: 2, stress: "D/H", cost: 4.0 },
+  { id: "fwe2", fac: ["UFP","ORI"], name: "FWE-2 (Frigate / Destroyer)", mass: 6500,  power: 16, ssReq: 4, stress: "E/I", cost: 7.5 },
+  { id: "fwf1", fac: ["UFP","ORI"], name: "FWF-1 (Light Cruiser)", mass: 8200,  power: 19, ssReq: 5, stress: "E/J", cost: 9.8 },
+  { id: "fwf2", fac: ["UFP"],       name: "FWF-2 (Refit Frigate)", mass: 9000,  power: 21, ssReq: 5, stress: "F/J", cost: 11.0 },
+  { id: "fwb1", fac: ["UFP"],       name: "FWB-1 (Heavy Cruiser)", mass: 10500, power: 22, ssReq: 6, stress: "F/J", cost: 12.0 },
+  { id: "fwb2", fac: ["UFP"],       name: "FWB-2 (Refit Linear)", mass: 12000, power: 28, ssReq: 7, stress: "G/K", cost: 16.5 },
+  { id: "fwg1", fac: ["UFP"],       name: "FWG-1 (Dreadnought)", mass: 16000, power: 36, ssReq: 9, stress: "H/L", cost: 24.0 },
+  { id: "fwg2", fac: ["UFP"],       name: "FWG-2 (Excelsior Heavy)", mass: 19500, power: 44, ssReq: 11, stress: "H/M", cost: 31.0 },
+
+  { id: "kwe1", fac: ["KLI","ORI"], name: "KWE-1 (Bird-of-Prey)", mass: 4200,  power: 12, ssReq: 3, stress: "D/H", cost: 4.8 },
+  { id: "kwe2", fac: ["KLI","ORI"], name: "KWE-2 (Destroyer)", mass: 6800,  power: 17, ssReq: 4, stress: "E/I", cost: 7.8 },
+  { id: "kwc1", fac: ["KLI","ORI"], name: "KWC-1 (D7 Battlecruiser)", mass: 9800,  power: 21, ssReq: 6, stress: "E/J", cost: 11.5 },
+  { id: "kwc2", fac: ["KLI"],       name: "KWC-2 (K't'inga Refit)", mass: 11500, power: 27, ssReq: 7, stress: "F/K", cost: 16.0 },
+  { id: "kwc3", fac: ["KLI"],       name: "KWC-3 (Heavy Strike Cruiser)", mass: 13800, power: 32, ssReq: 8, stress: "F/K", cost: 19.5 },
+  { id: "kwd1", fac: ["KLI"],       name: "KWD-1 (Imperial Battleship)", mass: 16500, power: 38, ssReq: 10, stress: "G/L", cost: 25.0 },
+  { id: "kwd2", fac: ["KLI"],       name: "KWD-2 (Super-Dreadnought)", mass: 20000, power: 45, ssReq: 12, stress: "G/M", cost: 32.0 },
+
+  { id: "rwe1", fac: ["ROM","ORI"], name: "RWE-1 (Bird-of-Prey)", mass: 4500,  power: 11, ssReq: 3, stress: "D/I", cost: 5.0 },
+  { id: "rwe2", fac: ["ROM","ORI"], name: "RWE-2 (Winged Escort)", mass: 7400,  power: 17, ssReq: 4, stress: "E/I", cost: 8.4 },
+  { id: "rwc1", fac: ["ROM"],       name: "RWC-1 (Standard Warbird)", mass: 9600,  power: 20, ssReq: 6, stress: "E/J", cost: 11.2 },
+  { id: "rwc2", fac: ["ROM"],       name: "RWC-2 (Heavy Warbird)", mass: 10800, power: 24, ssReq: 6, stress: "F/J", cost: 13.5 },
+  { id: "rwd1", fac: ["ROM"],       name: "RWD-1 (Winged Defender)", mass: 15500, power: 35, ssReq: 9, stress: "G/K", cost: 23.0 },
+  { id: "rwd2", fac: ["ROM"],       name: "RWD-2 (Imperial Warbird)", mass: 18500, power: 41, ssReq: 11, stress: "G/L", cost: 28.5 },
+
+  { id: "gwe1", fac: ["GOR","ORI"], name: "GWE-1 (Gorn Scout)", mass: 4800,  power: 12, ssReq: 3, stress: "D/I", cost: 5.2 },
+  { id: "gwe2", fac: ["GOR","ORI"], name: "GWE-2 (Gorn Frigate)", mass: 7200,  power: 18, ssReq: 4, stress: "E/I", cost: 8.2 },
+  { id: "gwc1", fac: ["GOR"],       name: "GWC-1 (Gorn Heavy Cruiser)", mass: 12500, power: 26, ssReq: 7, stress: "F/K", cost: 14.8 },
+  { id: "gwc2", fac: ["GOR"],       name: "GWC-2 (Gorn Battlecruiser)", mass: 14800, power: 31, ssReq: 8, stress: "F/K", cost: 18.2 },
+  { id: "gwd1", fac: ["GOR"],       name: "GWD-1 (Gorn Dreadnought)", mass: 17500, power: 39, ssReq: 10, stress: "G/L", cost: 26.0 },
+
+  { id: "owe1", fac: ["ORI"],       name: "OWE-1 (Orion Raider)", mass: 4000,  power: 13, ssReq: 3, stress: "C/G", cost: 5.6 },
+  { id: "owe2", fac: ["ORI"],       name: "OWE-2 (Orion Blockade Runner)", mass: 6800,  power: 20, ssReq: 4, stress: "C/G", cost: 9.5 },
+  { id: "owc1", fac: ["ORI"],       name: "OWC-1 (Orion Pirate Cruiser)", mass: 10200, power: 25, ssReq: 6, stress: "D/H", cost: 14.0 },
+  { id: "owc2", fac: ["ORI"],       name: "OWC-2 (Overcharged Syndicate)", mass: 12800, power: 30, ssReq: 7, stress: "D/H", cost: 17.5 }
+];
+
+const IMPULSE_ENGINES = [
+  { id: "fie1", fac: ["UFP","ORI"], name: "FIE-1 Light Impulse", mass: 1500, power: 6,  ssReq: 1, cost: 1.8 },
+  { id: "fib1", fac: ["UFP","ORI"], name: "FIB-1 Frigate Impulse", mass: 2200, power: 9,  ssReq: 2, cost: 2.6 },
+  { id: "fib2", fac: ["UFP","ORI"], name: "FIB-2 Standard Cruiser Impulse", mass: 3000, power: 12, ssReq: 2, cost: 3.5 },
+  { id: "fig1", fac: ["UFP"],       name: "FIG-1 Heavy Capital Impulse", mass: 5000, power: 18, ssReq: 3, cost: 6.0 },
+  { id: "fig2", fac: ["UFP"],       name: "FIG-2 Refit Capital Impulse", mass: 6200, power: 22, ssReq: 4, cost: 7.8 },
+
+  { id: "kie1", fac: ["KLI","ORI"], name: "KIE-1 Klingon Light Impulse", mass: 1700, power: 7,  ssReq: 1, cost: 2.0 },
+  { id: "kie2", fac: ["KLI","ORI"], name: "KIE-2 Klingon Tactical Impulse", mass: 2600, power: 11, ssReq: 2, cost: 3.2 },
+  { id: "kig1", fac: ["KLI"],       name: "KIG-1 Klingon Heavy Impulse", mass: 4800, power: 17, ssReq: 3, cost: 5.8 },
+  { id: "kig2", fac: ["KLI"],       name: "KIG-2 Imperial Capital Impulse", mass: 6000, power: 21, ssReq: 4, cost: 7.4 },
+
+  { id: "rie1", fac: ["ROM","ORI"], name: "RIE-1 Romulan Scout Impulse", mass: 1600, power: 7,  ssReq: 1, cost: 1.9 },
+  { id: "rie2", fac: ["ROM","ORI"], name: "RIE-2 Romulan Cruiser Impulse", mass: 2800, power: 11, ssReq: 2, cost: 3.4 },
+  { id: "rig1", fac: ["ROM"],       name: "RIG-1 Romulan Heavy Impulse", mass: 4900, power: 18, ssReq: 3, cost: 5.9 },
+
+  { id: "gie1", fac: ["GOR","ORI"], name: "GIE-1 Gorn Light Impulse", mass: 2000, power: 8,  ssReq: 1, cost: 2.4 },
+  { id: "gie2", fac: ["GOR","ORI"], name: "GIE-2 Gorn High-Output Impulse", mass: 3400, power: 14, ssReq: 2, cost: 4.0 },
+  { id: "gig1", fac: ["GOR"],       name: "GIG-1 Gorn Capital Impulse", mass: 5500, power: 20, ssReq: 3, cost: 6.5 },
+
+  { id: "oie1", fac: ["ORI"],       name: "OIE-1 Orion Raider Impulse", mass: 1800, power: 9,  ssReq: 1, cost: 2.5 },
+  { id: "oie2", fac: ["ORI"],       name: "OIE-2 Overcharged Orion Impulse", mass: 2900, power: 15, ssReq: 2, cost: 4.5 }
+];
+
+const SHIELDS = [
+  { id: "fsd", fac: ["UFP","ORI"], name: "FSD (Light Deflector)", mass: 1200, maxPerClass: 4, spr: 1,   ssReq: 1, cost: 2.5 },
+  { id: "fsl", fac: ["UFP","ORI"], name: "FSL (Standard Cruiser Shield)", mass: 2500, maxPerClass: 6, spr: 1,   ssReq: 2, cost: 5.5 },
+  { id: "fsh", fac: ["UFP"],       name: "FSH (Heavy Refit Shield)", mass: 4000, maxPerClass: 8, spr: 0.5, ssReq: 4, cost: 10.0 },
+  { id: "fsx", fac: ["UFP"],       name: "FSX (Advanced Capital Shield)", mass: 5200, maxPerClass: 10, spr: 0.5, ssReq: 5, cost: 14.0 },
+
+  { id: "ksd", fac: ["KLI","ORI"], name: "KSD (Klingon Light Shield)", mass: 1400, maxPerClass: 5, spr: 1,   ssReq: 1, cost: 2.8 },
+  { id: "ksl", fac: ["KLI","ORI"], name: "KSL (Klingon Cruiser Shield)", mass: 2400, maxPerClass: 6, spr: 1,   ssReq: 2, cost: 5.2 },
+  { id: "ksh", fac: ["KLI"],       name: "KSH (Klingon Battle Shield)", mass: 3500, maxPerClass: 7, spr: 0.5, ssReq: 3, cost: 8.5 },
+  { id: "ksx", fac: ["KLI"],       name: "KSX (Imperial Dreadnought Shield)", mass: 4800, maxPerClass: 9, spr: 0.5, ssReq: 4, cost: 12.5 },
+
+  { id: "rsd", fac: ["ROM","ORI"], name: "RSD (Romulan Shield)", mass: 2200, maxPerClass: 6, spr: 1,   ssReq: 2, cost: 5.0 },
+  { id: "rsh", fac: ["ROM"],       name: "RSH (Romulan Heavy Shield)", mass: 3800, maxPerClass: 8, spr: 0.5, ssReq: 4, cost: 9.5 },
+
+  { id: "gsl", fac: ["GOR","ORI"], name: "GSL (Gorn Cruiser Shield)", mass: 2800, maxPerClass: 7, spr: 1,   ssReq: 2, cost: 6.2 },
+  { id: "gsh", fac: ["GOR","ORI"], name: "GSH (Gorn Reinforced Shield)", mass: 4200, maxPerClass: 9, spr: 0.5, ssReq: 4, cost: 11.0 },
+
+  { id: "osh", fac: ["ORI"],       name: "OSH (Orion Salvaged Shield)", mass: 2600, maxPerClass: 6, spr: 1,   ssReq: 2, cost: 6.2 }
+];
+
+const CLOAKS = [
+  { id: "none", fac: ["UFP","KLI","ROM","GOR","ORI"], name: "None Installed", mass: 0, ssReq: 0, powerReq: 0, cost: 0 },
+  { id: "rcd1", fac: ["ROM","KLI"], name: "RCD-1 Early Cloaking Device", mass: 2500, ssReq: 3, powerReq: 10, cost: 12.0 },
+  { id: "rcd2", fac: ["ROM"],       name: "RCD-2 Advanced Praetor Cloak", mass: 3200, ssReq: 4, powerReq: 14, cost: 18.0 },
+  { id: "rcd3", fac: ["ROM"],       name: "RCD-3 Imperial Phase-Null Cloak", mass: 4000, ssReq: 5, powerReq: 18, cost: 24.0 },
+  { id: "kcd1", fac: ["KLI"],       name: "KCD-1 Klingon Tactical Cloak", mass: 2800, ssReq: 3, powerReq: 12, cost: 14.0 },
+  { id: "kcd2", fac: ["KLI"],       name: "KCD-2 Klingon Strike Cloak", mass: 3400, ssReq: 4, powerReq: 15, cost: 19.0 },
+  { id: "ocd1", fac: ["ORI"],       name: "OCD-1 Smuggler Sensor Mask", mass: 2200, ssReq: 2, powerReq: 10, cost: 15.0 }
+];
+
+const WEAPONS = [
+  { id: "fh1", fac: ["UFP","ORI"], name: "FH-1 Light Phaser", type: "Beam", mass: 400,  ssReq: 1, wdf: 2.0, pwr: 2, dmg: "1–4",  cost: 1.0 },
+  { id: "fh2", fac: ["UFP","ORI"], name: "FH-2 Frigate Phaser", type: "Beam", mass: 600,  ssReq: 1, wdf: 2.8, pwr: 2, dmg: "1–5",  cost: 1.6 },
+  { id: "fh3", fac: ["UFP","ORI"], name: "FH-3 Cruiser Phaser", type: "Beam", mass: 800,  ssReq: 1, wdf: 3.5, pwr: 3, dmg: "1–7",  cost: 2.2 },
+  { id: "fh4", fac: ["UFP"],       name: "FH-4 Heavy Cruiser Phaser", type: "Beam", mass: 1000, ssReq: 2, wdf: 4.2, pwr: 3, dmg: "2–8",  cost: 2.9 },
+    { id: "fh5", fac: ["UFP"],       name: "FH-5 Heavy Refit Phaser", type: "Beam", mass: 1200, ssReq: 2, wdf: 5.0, pwr: 4, dmg: "2–10", cost: 3.6 },
+  { id: "fh6", fac: ["UFP"],       name: "FH-6 Dreadnought Phaser", type: "Beam", mass: 1450, ssReq: 2, wdf: 5.8, pwr: 5, dmg: "2–11", cost: 4.4 },
+  { id: "fh7", fac: ["UFP"],       name: "FH-7 Capital Phaser Bank", type: "Beam", mass: 1700, ssReq: 3, wdf: 6.6, pwr: 5, dmg: "3–12", cost: 5.2 },
+  { id: "fh8", fac: ["UFP"],       name: "FH-8 Super-Heavy Phaser", type: "Beam", mass: 2000, ssReq: 3, wdf: 7.5, pwr: 6, dmg: "3–14", cost: 6.2 },
+  { id: "fp1", fac: ["UFP","ORI"], name: "FP-1 Photon Torpedo", type: "Missile", mass: 1500, ssReq: 2, wdf: 6.0, pwr: 2, dmg: "10", cost: 4.0 },
+  { id: "fp2", fac: ["UFP","ORI"], name: "FP-2 Improved Photon", type: "Missile", mass: 1650, ssReq: 2, wdf: 6.8, pwr: 2, dmg: "11", cost: 4.8 },
+  { id: "fp4", fac: ["UFP"],       name: "FP-4 Mk IV Photon Torpedo", type: "Missile", mass: 1800, ssReq: 2, wdf: 7.5, pwr: 2, dmg: "12", cost: 5.5 },
+  { id: "fp6", fac: ["UFP"],       name: "FP-6 Heavy Capital Torpedo", type: "Missile", mass: 2100, ssReq: 3, wdf: 8.8, pwr: 3, dmg: "14", cost: 6.8 },
+
+  { id: "kd3", fac: ["KLI","ORI"], name: "KD-3 Scout Disruptor", type: "Beam", mass: 450,  ssReq: 1, wdf: 2.3, pwr: 2, dmg: "1–5",  cost: 1.3 },
+  { id: "kd4", fac: ["KLI","ORI"], name: "KD-4 Light Disruptor", type: "Beam", mass: 600,  ssReq: 1, wdf: 3.0, pwr: 2, dmg: "1–6",  cost: 1.8 },
+  { id: "kd5", fac: ["KLI","ORI"], name: "KD-5 Cruiser Disruptor", type: "Beam", mass: 850,  ssReq: 1, wdf: 3.9, pwr: 3, dmg: "1–8",  cost: 2.5 },
+  { id: "kd6", fac: ["KLI","ORI"], name: "KD-6 Heavy Disruptor", type: "Beam", mass: 1100, ssReq: 2, wdf: 4.8, pwr: 4, dmg: "2–9",  cost: 3.2 },
+  { id: "kd7", fac: ["KLI"],       name: "KD-7 Battlecruiser Disruptor", type: "Beam", mass: 1400, ssReq: 2, wdf: 5.8, pwr: 5, dmg: "2–11", cost: 4.2 },
+  { id: "kd8", fac: ["KLI"],       name: "KD-8 Imperial Heavy Disruptor", type: "Beam", mass: 1750, ssReq: 3, wdf: 7.0, pwr: 6, dmg: "3–13", cost: 5.4 },
+  { id: "kp1", fac: ["KLI","ORI"], name: "KP-1 Klingon Torpedo", type: "Missile", mass: 1400, ssReq: 2, wdf: 5.8, pwr: 2, dmg: "9",  cost: 3.6 },
+  { id: "kp2", fac: ["KLI"],       name: "KP-2 Klingon Photon Torpedo", type: "Missile", mass: 1600, ssReq: 2, wdf: 6.5, pwr: 2, dmg: "10", cost: 4.2 },
+  { id: "kp3", fac: ["KLI"],       name: "KP-3 Heavy Assault Torpedo", type: "Missile", mass: 1950, ssReq: 3, wdf: 8.0, pwr: 3, dmg: "13", cost: 5.8 },
+
+  { id: "rb1", fac: ["ROM","ORI"], name: "RB-1 Light Beam Laser", type: "Beam", mass: 500,  ssReq: 1, wdf: 2.4, pwr: 2, dmg: "1–5",  cost: 1.4 },
+  { id: "rb2", fac: ["ROM","ORI"], name: "RB-2 Romulan Beam Laser", type: "Beam", mass: 750,  ssReq: 1, wdf: 3.4, pwr: 3, dmg: "1–7",  cost: 2.0 },
+  { id: "rb3", fac: ["ROM"],       name: "RB-3 Heavy Warbird Laser", type: "Beam", mass: 1150, ssReq: 2, wdf: 4.9, pwr: 4, dmg: "2–10", cost: 3.4 },
+  { id: "rpl1",fac: ["ROM"],       name: "RPL-1 Plasma Torpedo (Light)", type: "Missile", mass: 2200, ssReq: 3, wdf: 8.5, pwr: 6, dmg: "20 (Bolted)", cost: 7.5 },
+  { id: "rpl2",fac: ["ROM"],       name: "RPL-2 Plasma Torpedo (Medium)", type: "Missile", mass: 2800, ssReq: 3, wdf: 10.2, pwr: 8, dmg: "25 (Bolted)", cost: 9.6 },
+  { id: "rpl3",fac: ["ROM"],       name: "RPL-3 Heavy Plasma Torpedo", type: "Missile", mass: 3400, ssReq: 4, wdf: 12.0, pwr: 10, dmg: "30 (Bolted)", cost: 12.0 },
+
+  { id: "gb2", fac: ["GOR","ORI"], name: "GB-2 Gorn Medium Beam", type: "Beam", mass: 700,  ssReq: 1, wdf: 3.2, pwr: 2, dmg: "1–7",  cost: 2.0 },
+  { id: "gb3", fac: ["GOR","ORI"], name: "GB-3 Gorn Heavy Beam", type: "Beam", mass: 1000, ssReq: 2, wdf: 4.5, pwr: 3, dmg: "2–9",  cost: 3.0 },
+  { id: "gb4", fac: ["GOR"],       name: "GB-4 Gorn Capital Beam", type: "Beam", mass: 1450, ssReq: 2, wdf: 6.0, pwr: 5, dmg: "2–12", cost: 4.6 },
+  { id: "gpl1",fac: ["GOR"],       name: "GPL-1 Gorn Light Plasma", type: "Missile", mass: 2300, ssReq: 3, wdf: 8.8, pwr: 6, dmg: "20 (Bolted)", cost: 7.8 },
+  { id: "gpl2",fac: ["GOR"],       name: "GPL-2 Gorn Plasma Launcher", type: "Missile", mass: 2800, ssReq: 3, wdf: 10.5, pwr: 8, dmg: "25 (Bolted)", cost: 9.8 },
+  { id: "gpl3",fac: ["GOR"],       name: "GPL-3 Gorn Heavy Plasma", type: "Missile", mass: 3500, ssReq: 4, wdf: 12.5, pwr: 10, dmg: "32 (Bolted)", cost: 12.5 },
+
+  { id: "oac1",fac: ["ORI"],       name: "OAC-1 Accelerator Cannon", type: "Beam", mass: 950,  ssReq: 1, wdf: 4.2, pwr: 1, dmg: "2–8",  cost: 2.8 },
+  { id: "oac2",fac: ["ORI"],       name: "OAC-2 Heavy Accelerator", type: "Beam", mass: 1400, ssReq: 2, wdf: 5.6, pwr: 2, dmg: "2–11", cost: 4.2 },
+  { id: "om1", fac: ["ORI"],       name: "OM-1 Orion Missile Rack", type: "Missile", mass: 1200, ssReq: 1, wdf: 5.0, pwr: 1, dmg: "8", cost: 3.0 }
+];
+
+let activeFaction = "UFP";
+let mountedWeapons = [
+  { wpnId: "fh5", arc: "FP/FS", qty: 4 },
+  { wpnId: "fh5", arc: "A/P/S", qty: 2 },
+  { wpnId: "fp4", arc: "FA", qty: 2 }
+];
+
+function initBuilder() {
+  const clsSel = document.getElementById("shipClassSel");
+  clsSel.innerHTML = SHIP_CLASSES.map((c, idx) =>
+    `<option value="${idx}" ${c.cls === "IX" ? "selected" : ""}>Class ${c.cls} (${c.minMT.toLocaleString()}–${c.maxMT.toLocaleString()} MT | Base MPR ${c.baseMPR === 0.5 ? "1/2" : c.baseMPR + "/1"})</option>`
+  ).join("");
+  populateFactionMenus();
+  document.getElementById("compSel").value = "ufp_m6";
+  document.getElementById("warpSel").value = "fwb2";
+  document.getElementById("impSel").value = "fib2";
+  document.getElementById("shieldSel").value = "fsh";
+  recalcShip();
+}
+
+function selectFaction(fac) {
+  activeFaction = fac;
+  document.querySelectorAll(".fac-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.fac === fac);
+  });
+  const fInfo = FACTIONS[fac];
+  document.getElementById("activeFactionBadge").textContent = "FACTION: " + fInfo.name.toUpperCase();
+  document.getElementById("shipEra").value = fInfo.defaultEra;
+
+  const curName = document.getElementById("shipName").value;
+  if (/^(USS|IKV|RIS|GVS|OSV|CSV)\b/.test(curName)) {
+    document.getElementById("shipName").value = curName.replace(/^(USS|IKV|RIS|GVS|OSV|CSV)/, fInfo.prefix);
+  }
+  populateFactionMenus();
+  recalcShip();
+}
+
+function filterByFaction(arr) {
+  if (activeFaction === "ALL") return arr;
+  return arr.filter(item => item.fac.includes(activeFaction));
+}
+
+function populateFactionMenus() {
+  const fill = (elId, items, formatter) => {
+    const el = document.getElementById(elId);
+    const prev = el.value;
+    el.innerHTML = items.map(formatter).join("");
+    if ([...el.options].some(o => o.value === prev)) el.value = prev;
+  };
+
+  fill("compSel", filterByFaction(COMPUTERS), c =>
+    `<option value="${c.id}">${c.name} (${c.mass.toLocaleString()} MT | Max WDF ${c.maxWDF} | SS Req ${c.ssReq})</option>`
+  );
+  fill("warpSel", filterByFaction(WARP_ENGINES), w =>
+    `<option value="${w.id}">${w.name} (${w.power} PU | ${w.mass.toLocaleString()} MT | Stress ${w.stress})</option>`
+  );
+  fill("impSel", filterByFaction(IMPULSE_ENGINES), i =>
+    `<option value="${i.id}">${i.name} (${i.power} PU | ${i.mass.toLocaleString()} MT)</option>`
+  );
+  fill("shieldSel", filterByFaction(SHIELDS), s =>
+    `<option value="${s.id}">${s.name} (Max ${s.maxPerClass}x Class | SPR ${s.spr === 0.5 ? "1/2" : "1/1"})</option>`
+  );
+  fill("cloakSel", filterByFaction(CLOAKS), cl =>
+    `<option value="${cl.id}">${cl.name}${cl.mass ? ` (${cl.mass.toLocaleString()} MT | ${cl.powerReq} PU)` : ""}</option>`
+  );
+  fill("wpnSel", filterByFaction(WEAPONS), w =>
+    `<option value="${w.id}">${w.name} [${w.type}] (WDF ${w.wdf} | ${w.mass} MT | Pwr ${w.pwr})</option>`
+  );
+}
+function getHullPurposesForClass(clsIdx) {
+  if (clsIdx <= 1) { // Class I-II
+    return [
+      { id: "warship_scout",   mode: "warship",    label: "Combat: Scout / Courier" },
+      { id: "warship_gunboat", mode: "warship",    label: "Combat: Gunboat / Patrol Craft" },
+      { id: "comm_shuttle",    mode: "commercial", label: "Commercial: Runabout / System Shuttle (WDF ≤ 10)" }
+    ];
+  } else if (clsIdx <= 3) { // Class III-IV
+    return [
+      { id: "warship_frigate", mode: "warship",    label: "Combat: Frigate / Escort" },
+      { id: "warship_corvette",mode: "warship",    label: "Combat: Corvette / Fast Raider" },
+      { id: "comm_trader",     mode: "commercial", label: "Commercial: Free Trader / Survey Ship (WDF ≤ 10)" }
+    ];
+  } else if (clsIdx <= 5) { // Class V-VI
+    return [
+      { id: "warship_dd",      mode: "warship",    label: "Combat: Destroyer" },
+      { id: "warship_cl",      mode: "warship",    label: "Combat: Light Cruiser" },
+      { id: "comm_science",    mode: "commercial", label: "Commercial: Research / Fast Packet (WDF ≤ 10)" }
+    ];
+  } else if (clsIdx <= 7) { // Class VII-VIII
+    return [
+      { id: "warship_cm",      mode: "warship",    label: "Combat: Medium / Strike Cruiser" },
+      { id: "warship_carrier", mode: "warship",    label: "Combat: Escort Carrier / Assault Transport" },
+      { id: "comm_freighter",  mode: "commercial", label: "Commercial: Medium Freighter / Hospital Ship (WDF ≤ 10)" }
+    ];
+  } else if (clsIdx <= 10) { // Class IX-XI
+    return [
+      { id: "warship_ca",      mode: "warship",    label: "Combat: Heavy Cruiser" },
+      { id: "warship_bc",      mode: "warship",    label: "Combat: Battlecruiser" },
+      { id: "comm_liner",      mode: "commercial", label: "Commercial: Starliner / Heavy Bulk Freighter (WDF ≤ 10)" }
+    ];
+  } else if (clsIdx <= 14) { // Class XII-XV
+    return [
+      { id: "warship_dn",      mode: "warship",    label: "Combat: Dreadnought" },
+      { id: "warship_hbc",     mode: "warship",    label: "Combat: Heavy Battlecruiser" },
+      { id: "comm_colony",     mode: "commercial", label: "Commercial: Colony Transport / Super-Tanker (WDF ≤ 10)" }
+    ];
+  } else { // Class XVI-XX
+    return [
+      { id: "warship_bb",      mode: "warship",    label: "Combat: Battleship / Fleet Flagship" },
+      { id: "warship_cv",      mode: "warship",    label: "Combat: Fleet Carrier / Mobile Command" },
+      { id: "comm_ark",        mode: "commercial", label: "Commercial: Ark Vessel / Mobile Refinery (WDF ≤ 10)" }
+    ];
+  }
+}
+
+function updateHullPurposeMenu(autoSetLabel = false) {
+  const clsIdx = parseInt(document.getElementById("shipClassSel").value, 10) || 0;
+  const purposes = getHullPurposesForClass(clsIdx);
+  const sel = document.getElementById("hullRole");
+  const prev = sel.value;
+  sel.innerHTML = purposes.map(p => `<option value="${p.mode}" data-title="${p.label}">${p.label}</option>`).join("");
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  if (autoSetLabel && sel.selectedOptions[0]) {
+    const cleanRole = sel.selectedOptions[0].dataset.title.replace(/^(Combat|Commercial):\s*/i, "").replace(/\s*\(WDF.*\)/, "");
+    document.getElementById("shipTypeLabel").value = `${FACTIONS[activeFaction].name} ${cleanRole}`;
+  }
+}
+
+function onClassChange() {
+  const clsObj = SHIP_CLASSES[parseInt(document.getElementById("shipClassSel").value, 10)];
+  if (clsObj) {
+    document.getElementById("ssPoints").value = clsObj.minSS;
+  }
+  updateHullPurposeMenu(true);
+  recalcShip();
+}
+
+function addWeaponMount() {
+  const wpnId = document.getElementById("wpnSel").value;
+  const arc = document.getElementById("wpnArc").value;
+  const qty = Math.max(1, parseInt(document.getElementById("wpnQty").value, 10) || 1);
+  if (!wpnId) return;
+  const existing = mountedWeapons.find(m => m.wpnId === wpnId && m.arc === arc);
+  if (existing) existing.qty += qty;
+  else mountedWeapons.push({ wpnId, arc, qty });
+  recalcShip();
+}
+
+function removeWeaponMount(idx) {
+  mountedWeapons.splice(idx, 1);
+  recalcShip();
+}
+
+function clearWeapons() {
+  mountedWeapons = [];
+  recalcShip();
+}
+function renderTacticalArcSVG(maxShieldPts, cloakActive, shipName) {
+  const svg = document.getElementById("tacticalArcSVG");
+  if (!svg) return;
+ 
+ // FASA 6-Hex Sector WDF aggregation: 0=FA(Top), 1=FS(TopRight), 2=AS(BotRight), 3=A(Bot), 4=AP(BotLeft), 5=FP(TopLeft)
+  const beamWDF = new Array(6).fill(0);
+  const mslWDF = new Array(6).fill(0);
+
+  const arcMap = {
+    "FA":    Array.of(0),
+    "FP/FS": Array.of(0, 1, 5),
+    "F/P/S": Array.of(0, 1, 2, 4, 5),
+    "A":     Array.of(3),
+    "A/P/S": Array.of(2, 3, 4),
+    "360°":  Array.of(0, 1, 2, 3, 4, 5),
+    "360":   Array.of(0, 1, 2, 3, 4, 5)
+  };
+
+  mountedWeapons.forEach(m => {
+    const w = WEAPONS.find(x => x.id === m.wpnId) || WEAPONS[0];
+    const sectors = arcMap[m.arc] || Array.of(0);
+    const val = w.wdf * m.qty;
+    sectors.forEach(s => {
+      if (w.type === "Missile") mslWDF[s] += val;
+      else beamWDF[s] += val;
+    });
+  });
+
+  const cx = 160, cy = 160;
+  // 6 sector wedge angles (centered on North=270deg, clockwise every 60deg)
+  const sectorAngles = [
+    { name: "FA", start: 240, end: 300, mid: 270 },
+    { name: "FS", start: 300, end: 360, mid: 330 },
+    { name: "AS", start: 0,   end: 60,  mid: 30  },
+    { name: "A",  start: 60,  end: 120, mid: 90  },
+    { name: "AP", start: 120, end: 180, mid: 150 },
+    { name: "FP", start: 180, end: 240, mid: 210 }
+  ];
+
+  const polar = (r, deg) => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  };
+
+  const wedgePath = (rIn, rOut, a1, a2) => {
+    const [x1, y1] = polar(rOut, a1);
+    const [x2, y2] = polar(rOut, a2);
+    const [x3, y3] = polar(rIn, a2);
+    const [x4, y4] = polar(rIn, a1);
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  };
+
+  let wedges = "";
+  sectorAngles.forEach((sec, idx) => {
+    const tot = beamWDF[idx] + mslWDF[idx];
+    const hasBeam = beamWDF[idx] > 0;
+    const hasMsl = mslWDF[idx] > 0;
+    const fill = tot === 0
+      ? "rgba(25,35,60,0.22)"
+      : hasBeam && hasMsl
+        ? "rgba(184,140,255,0.34)"
+        : hasMsl
+          ? "rgba(255,85,136,0.32)"
+          : "rgba(255,170,0,0.28)";
+    const stroke = tot > 0 ? "#ffaa00" : "#223052";
+
+    wedges += `<path d="${wedgePath(42, 128, sec.start, sec.end)}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>`;
+
+    // Sector Label + WDF Readout
+    const [lx, ly] = polar(92, sec.mid);
+    const wdfTxt = tot > 0 ? tot.toFixed(1) : "—";
+    wedges += `<text x="${lx.toFixed(1)}" y="${(ly - 5).toFixed(1)}" fill="#8f9bb8" font-size="10" font-weight="700" text-anchor="middle">${sec.name}</text>`;
+    wedges += `<text x="${lx.toFixed(1)}" y="${(ly + 9).toFixed(1)}" fill="${tot > 0 ? '#eef3ff' : '#4a5878'}" font-size="11" font-weight="800" text-anchor="middle">${wdfTxt}</text>`;
+  });
+
+  // Outer Shield Ring + Optional Cloak Dashed Ring
+  const shieldRing = `<circle cx="${cx}" cy="${cy}" r="136" fill="none" stroke="#55aaff" stroke-width="3.5" opacity="0.85"/>`;
+  const cloakRing = cloakActive
+    ? `<circle cx="${cx}" cy="${cy}" r="144" fill="none" stroke="#44dd88" stroke-width="2" stroke-dasharray="6,5"/>`
+    : "";
+
+  // Center Starship Icon (Pointing North / FA)
+  const shipIcon = `
+    <circle cx="${cx}" cy="${cy}" r="38" fill="#0b101d" stroke="#55aaff" stroke-width="1.5"/>
+    <circle cx="${cx}" cy="${cy - 10}" r="12" fill="none" stroke="#ffaa00" stroke-width="2"/>
+    <line x1="${cx}" y1="${cy + 2}" x2="${cx}" y2="${cy + 18}" stroke="#ffaa00" stroke-width="2.5"/>
+    <line x1="${cx - 11}" y1="${cy + 6}" x2="${cx - 11}" y2="${cy + 22}" stroke="#55aaff" stroke-width="2"/>
+    <line x1="${cx + 11}" y1="${cy + 6}" x2="${cx + 11}" y2="${cy + 22}" stroke="#55aaff" stroke-width="2"/>
+    <line x1="${cx - 11}" y1="${cy + 12}" x2="${cx + 11}" y2="${cy + 12}" stroke="#ffaa00" stroke-width="1.5"/>
+  `;
+
+  // Top & Bottom Telemetry Badges inside SVG
+  const topBadge = `<text x="${cx}" y="16" fill="#55aaff" font-size="10" font-weight="800" text-anchor="middle">SHIELDS: ${maxShieldPts} PTS ${cloakActive ? "| CLOAK READY" : ""}</text>`;
+  const botBadge = `<text x="${cx}" y="312" fill="#ffaa00" font-size="10" font-weight="700" text-anchor="middle">${(shipName || "STARSHIP").slice(0, 32).toUpperCase()}</text>`;
+
+  svg.innerHTML = wedges + shieldRing + cloakRing + shipIcon + topBadge + botBadge;
+}
+
+function recalcShip() {
+  const clsIdx = parseInt(document.getElementById("shipClassSel").value, 10) || 0;
+  const clsObj = SHIP_CLASSES[clsIdx];
+  const ssPoints = Math.max(1, parseInt(document.getElementById("ssPoints").value, 10) || clsObj.minSS);
+  const role = document.getElementById("hullRole").value;
+
+  const comp = COMPUTERS.find(c => c.id === document.getElementById("compSel").value) || COMPUTERS[0];
+  const warp = WARP_ENGINES.find(w => w.id === document.getElementById("warpSel").value) || WARP_ENGINES[0];
+  const warpQty = parseInt(document.getElementById("warpQty").value, 10) || 2;
+  const imp = IMPULSE_ENGINES.find(i => i.id === document.getElementById("impSel").value) || IMPULSE_ENGINES[0];
+  const impQty = parseInt(document.getElementById("impQty").value, 10) || 1;
+  const shield = SHIELDS.find(s => s.id === document.getElementById("shieldSel").value) || SHIELDS[0];
+  const cloak = CLOAKS.find(cl => cl.id === document.getElementById("cloakSel").value) || CLOAKS[0];
+
+  const mprVal = document.getElementById("mprOverride").value === "auto"
+    ? clsObj.baseMPR
+    : parseFloat(document.getElementById("mprOverride").value);
+
+  let wpnMass = 0, wpnSS = 0, totalWDF = 0, wpnCost = 0;
+  const listEl = document.getElementById("mountedWeaponsList");
+  listEl.innerHTML = mountedWeapons.map((m, idx) => {
+    const w = WEAPONS.find(x => x.id === m.wpnId) || WEAPONS[0];
+    wpnMass += w.mass * m.qty;
+    wpnSS += w.ssReq * m.qty;
+    totalWDF += w.wdf * m.qty;
+    wpnCost += w.cost * m.qty;
+    return `<div class="wpn-item">
+      <span><strong>${m.qty}x ${w.name}</strong> (${m.arc}) — WDF ${(w.wdf * m.qty).toFixed(1)}, ${(w.mass * m.qty).toLocaleString()} MT</span>
+      <button class="btn pink" style="padding:2px 8px;font-size:0.7rem;" onclick="removeWeaponMount(${idx})">X</button>
+    </div>`;
+  }).join("");
+
+  const ssMass = ssPoints * 1500;
+  const totalMass = ssMass + comp.mass + (warp.mass * warpQty) + (imp.mass * impQty) + shield.mass + cloak.mass + wpnMass;
+  const totalSSReq = comp.ssReq + (warp.ssReq * warpQty) + (imp.ssReq * impQty) + shield.ssReq + cloak.ssReq + wpnSS;
+
+  const warpPower = warp.power * warpQty;
+  const impPower = imp.power * impQty;
+  const totalPower = warpPower + impPower;
+
+  const classNum = clsIdx + 1;
+  const maxShieldPts = shield.maxPerClass * classNum;
+  const maxTurnMP = Math.floor(totalPower / mprVal);
+
+  const wer = warpPower / mprVal;
+  const ier = impPower / mprVal;
+  const dpc = totalPower / 10;
+  const ser = (maxShieldPts / 10) * (shield.spr === 0.5 ? 1.25 : 1.0);
+  const powerEfficiency = (wer + ier + dpc) * (ser / 4);
+  const defenseFactor = powerEfficiency + (1.43 * ssPoints);
+  const combatEfficiency = (defenseFactor * totalWDF) / 100;
+
+const baseHullCost = role === "commercial" ? clsObj.baseCost * 0.6 : clsObj.baseCost;
+const totalCost = baseHullCost + comp.cost + (warp.cost * warpQty) + (imp.cost * impQty) + shield.cost + cloak.cost + wpnCost;
+const freeCargoMT = Math.max(0, clsObj.maxMT - totalMass);
+
+  const issues = [];
+  if (totalMass > clsObj.maxMT) issues.push(`OVER TONNAGE (${totalMass.toLocaleString()} > ${clsObj.maxMT.toLocaleString()} MT)`);
+  if (ssPoints < totalSSReq) issues.push(`LOW SUPERSTRUCTURE (SS ${ssPoints} < Req ${totalSSReq})`);
+  if (totalWDF > comp.maxWDF) issues.push(`WDF EXCEEDS COMPUTER LIMIT (${totalWDF.toFixed(1)} > ${comp.maxWDF})`);
+  if (role === "commercial" && totalWDF > 10) issues.push(`COMMERCIAL HULL OVER-ARMED (WDF ${totalWDF.toFixed(1)} > 10)`);
+
+  const massEl = document.getElementById("statMass");
+  massEl.textContent = `${totalMass.toLocaleString()} / ${clsObj.maxMT.toLocaleString()} MT`;
+  massEl.className = "stat-val " + (totalMass > clsObj.maxMT ? "bad" : "good");
+
+  const ssEl = document.getElementById("statSS");
+  ssEl.textContent = `${ssPoints} / Req ${totalSSReq}`;
+  ssEl.className = "stat-val " + (ssPoints < totalSSReq ? "bad" : "good");
+
+  document.getElementById("statPower").textContent = `${totalPower} PU (Max ${maxTurnMP} MP)`;
+  document.getElementById("statMPR").textContent = mprVal === 0.5 ? "1 / 2" : `${mprVal} / 1`;
+
+  const wdfEl = document.getElementById("statWDF");
+  wdfEl.textContent = `Shd ${maxShieldPts} | WDF ${totalWDF.toFixed(1)}/${comp.maxWDF}`;
+  wdfEl.className = "stat-val " + (totalWDF > comp.maxWDF ? "bad" : "good");
+
+  document.getElementById("statDF").textContent = defenseFactor.toFixed(1);
+  document.getElementById("statCE").textContent = combatEfficiency.toFixed(1);
+  document.getElementById("statCost").textContent = `${totalCost.toFixed(1)} MCr`;
+
+  document.getElementById("propNote").textContent = `Warp Output: ${warpPower} PU (${warpQty}x ${warp.name}, Stress ${warp.stress}) | Impulse Output: ${impPower} PU`;
+  document.getElementById("shieldNote").textContent = `Max Shield Strength: ${maxShieldPts} pts (SPR ${shield.spr === 0.5 ? "1/2" : "1/1"}) | Cloak Drain: ${cloak.powerReq} PU`;
+
+  const banner = document.getElementById("validationBanner");
+  if (issues.length) {
+    banner.className = "pill warn";
+    banner.textContent = "WARNING: " + issues.join(" | ");
+  } else {
+    banner.className = "pill ok";
+    banner.textContent = "STATUS: DESIGN WITHIN FASA 2204 TOLERANCES";
+  }
+
+  const shipName = document.getElementById("shipName").value || "Unnamed Vessel";
+  const typeLabel = document.getElementById("shipTypeLabel").value || "Starship";
+  const era = document.getElementById("shipEra").value || "2265";
+  const crew = document.getElementById("crewCount").value || 0;
+  const troops = document.getElementById("troopCount").value || 0;
+
+  const wpnSummary = mountedWeapons.length
+    ? mountedWeapons.map(m => {
+        const w = WEAPONS.find(x => x.id === m.wpnId) || WEAPONS[0];
+        return `  • ${m.qty}x ${w.name} [${m.arc}] — Power: ${w.pwr}, Damage: ${w.dmg}, WDF: ${(w.wdf * m.qty).toFixed(1)}`;
+      }).join("\n")
+    : "  • None Installed (Unarmed)";
+
+  document.getElementById("controlSheetText").textContent =
+  renderTacticalArcSVG(maxShieldPts, cloak.id !== "none", shipName);
+
+`======================================================================
+FASA STAR TREK STARSHIP CONTROL PANEL // MANUAL 2204 (2ND EDITION)
+======================================================================
+VESSEL:  ${shipName}
+CLASS:   ${typeLabel} (FASA Class ${clsObj.cls})
+FACTION: ${FACTIONS[activeFaction].name} | ERA: ${era}
+CREW:    ${crew} Officers/Enlisted | ${troops} Security/Troops
+----------------------------------------------------------------------
+HULL & MASS DATA:
+  Total Displacement:   ${totalMass.toLocaleString()} MT (Class Limit: ${clsObj.maxMT.toLocaleString()} MT)
+  Superstructure (SS):  ${ssPoints} Points (${ssMass.toLocaleString()} MT | System Req: ${totalSSReq})
+----------------------------------------------------------------------
+ENGINES & POWER DATA:
+  Control Computer:     ${comp.name} (Max WDF: ${comp.maxWDF})
+  Warp Propulsion:      ${warpQty}x ${warp.name} = ${warpPower} PU (Stress: ${warp.stress})
+  Impulse Propulsion:   ${impQty}x ${imp.name} = ${impPower} PU
+  Total Power / MPR:    ${totalPower} PU | MPR ${mprVal === 0.5 ? "1/2" : mprVal + "/1"} (Max Speed: ${maxTurnMP} MP)
+----------------------------------------------------------------------
+DEFENSE & CLOAKING:
+  Deflector Shields:    ${shield.name} (Max Shield Strength: ${maxShieldPts} | SPR ${shield.spr === 0.5 ? "1/2" : "1/1"})
+  Cloaking System:      ${cloak.name}${cloak.powerReq ? ` (Power to Cloak: ${cloak.powerReq} PU)` : ""}
+----------------------------------------------------------------------
+WEAPONS & FIRING ARCS:
+${wpnSummary}
+----------------------------------------------------------------------
+COMBAT EFFICIENCY & PROCUREMENT:
+  Weapon Damage Factor (WDF): ${totalWDF.toFixed(1)}
+  Defense Factor (D):         ${defenseFactor.toFixed(1)}
+  Combat Efficiency (CE):     ${combatEfficiency.toFixed(1)}
+  Estimated Construction Cost:${totalCost.toFixed(1)} MCr
+  Compliance Status:          ${issues.length ? issues.join("; ") : "LEGAL FASA 2204 DESIGN"}
+======================================================================`;
+}
+
+function randomizeLegalShip() {
+  const fInfo = FACTIONS[activeFaction];
+  const shipNames = {
+    UFP: ["USS Lexington (NCC-1709)", "USS Reliant (NCC-1864)", "USS Grissom (NCC-638)", "USS Excelsior (NX-2000)", "USS Saladin (NCC-500)"],
+    KLI: ["IKV Amar", "IKV Klothos", "IKV T'Ong", "IKV B'rel", "IKV Vor'cha"],
+    ROM: ["RIS Praetor", "RIS Talon", "RIS Decius", "RIS Valdor", "RIS Hawk"],
+    GOR: ["GVS S'sissk", "GVS Gornak", "GVS Scaleclaw", "GVS Hegemon", "GVS Fang"],
+    ORI: ["OSV Wanderer", "OSV Black Star", "OSV Marauder", "OSV Corsair", "OSV Syndicate"],
+    ALL: ["CSV Nomad", "CSV Vanguard", "CSV Horizon", "CSV Starfire", "CSV Eclipse"]
+  };
+  const classLabels = ["Scout / Frigate", "Destroyer", "Light Cruiser", "Heavy Cruiser", "Battlecruiser", "Dreadnought"];
+
+  const clsIdx = Math.floor(Math.random() * 11) + 2;
+  const clsObj = SHIP_CLASSES[clsIdx];
+  document.getElementById("shipClassSel").value = clsIdx;
+
+  const comps = filterByFaction(COMPUTERS);
+  const warps = filterByFaction(WARP_ENGINES);
+  const imps = filterByFaction(IMPULSE_ENGINES);
+  const shds = filterByFaction(SHIELDS);
+  const clks = filterByFaction(CLOAKS);
+  const wpns = filterByFaction(WEAPONS);
+
+  const comp = comps[Math.floor(Math.random() * comps.length)];
+  const warp = warps[Math.floor(Math.random() * warps.length)];
+  const imp = imps[Math.floor(Math.random() * imps.length)];
+  const shd = shds[Math.floor(Math.random() * shds.length)];
+  const clk = (activeFaction === "ROM" || activeFaction === "KLI" || Math.random() < 0.25)
+    ? clks[Math.floor(Math.random() * clks.length)]
+    : clks[0];
+
+  document.getElementById("compSel").value = comp.id;
+  document.getElementById("warpSel").value = warp.id;
+  document.getElementById("warpQty").value = clsIdx >= 9 ? "3" : "2";
+  document.getElementById("impSel").value = imp.id;
+  document.getElementById("impQty").value = "1";
+  document.getElementById("shieldSel").value = shd.id;
+  document.getElementById("cloakSel").value = clk.id;
+  document.getElementById("mprOverride").value = "auto";
+
+  mountedWeapons = [];
+  let curWDF = 0;
+  const arcs = ["FA", "FP/FS", "A/P/S", "A"];
+  for (let i = 0; i < 3; i++) {
+    const w = wpns[Math.floor(Math.random() * wpns.length)];
+    const qty = Math.min(4, Math.max(1, Math.floor((comp.maxWDF - curWDF) / (w.wdf * 1.5))));
+    if (curWDF + (w.wdf * qty) <= comp.maxWDF) {
+      mountedWeapons.push({ wpnId: w.id, arc: arcs[i % arcs.length], qty });
+      curWDF += w.wdf * qty;
+    }
+  }
+
+  const wpnSS = mountedWeapons.reduce((acc, m) => acc + ((WEAPONS.find(x => x.id === m.wpnId)?.ssReq || 1) * m.qty), 0);
+  const wQty = parseInt(document.getElementById("warpQty").value, 10);
+  const reqSS = comp.ssReq + (warp.ssReq * wQty) + imp.ssReq + shd.ssReq + clk.ssReq + wpnSS;
+  document.getElementById("ssPoints").value = Math.max(clsObj.minSS, reqSS + 2);
+
+  const names = shipNames[activeFaction] || shipNames.ALL;
+  document.getElementById("shipName").value = names[Math.floor(Math.random() * names.length)];
+  document.getElementById("shipTypeLabel").value = `${fInfo.name} ${classLabels[Math.min(classLabels.length - 1, Math.floor(clsIdx / 2))]}`;
+  document.getElementById("crewCount").value = (clsIdx + 1) * 45;
+  document.getElementById("troopCount").value = (clsIdx + 1) * 6;
+
+  recalcShip();
+}
+
+function copyControlSheet() {
+  const txt = document.getElementById("controlSheetText").textContent;
+  navigator.clipboard.writeText(txt).then(() => alert("FASA Starship Control Sheet copied to clipboard!"));
+}
+
+function exportShipJSON() {
+  const payload = {
+    faction: activeFaction,
+    shipName: document.getElementById("shipName").value,
+    shipTypeLabel: document.getElementById("shipTypeLabel").value,
+    classIdx: document.getElementById("shipClassSel").value,
+    ssPoints: document.getElementById("ssPoints").value,
+    comp: document.getElementById("compSel").value,
+    warp: document.getElementById("warpSel").value,
+    warpQty: document.getElementById("warpQty").value,
+    imp: document.getElementById("impSel").value,
+    shield: document.getElementById("shieldSel").value,
+    cloak: document.getElementById("cloakSel").value,
+    weapons: mountedWeapons
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (payload.shipName.replace(/[^a-z0-9]/gi, "_") || "FASA_Starship") + ".json";
+  a.click();
+}
+function importShipJSON(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.faction && FACTIONS[data.faction]) selectFaction(data.faction);
+      if (data.classIdx !== undefined) {
+        document.getElementById("shipClassSel").value = data.classIdx;
+        if (typeof updateHullPurposeMenu === "function") updateHullPurposeMenu(false);
+      }
+      if (data.shipName) document.getElementById("shipName").value = data.shipName;
+      if (data.shipTypeLabel) document.getElementById("shipTypeLabel").value = data.shipTypeLabel;
+      if (data.ssPoints) document.getElementById("ssPoints").value = data.ssPoints;
+      if (data.comp) document.getElementById("compSel").value = data.comp;
+      if (data.warp) document.getElementById("warpSel").value = data.warp;
+      if (data.warpQty) document.getElementById("warpQty").value = data.warpQty;
+      if (data.imp) document.getElementById("impSel").value = data.imp;
+      if (data.shield) document.getElementById("shieldSel").value = data.shield;
+      if (data.cloak) document.getElementById("cloakSel").value = data.cloak;
+      if (Array.isArray(data.weapons)) mountedWeapons = data.weapons;
+      recalcShip();
+      event.target.value = "";
+    } catch (err) {
+      alert("Invalid FASA Starship JSON file: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetShipBuilder() {
+  selectFaction("UFP");
+  document.getElementById("shipName").value = "USS Enterprise (NCC-1701)";
+  document.getElementById("shipTypeLabel").value = "Constitution-Class Heavy Cruiser";
+  document.getElementById("shipClassSel").value = "8";
+  document.getElementById("ssPoints").value = "40";
+  document.getElementById("compSel").value = "ufp_m6";
+  document.getElementById("warpSel").value = "fwb2";
+  document.getElementById("warpQty").value = "2";
+  document.getElementById("impSel").value = "fib2";
+  document.getElementById("impQty").value = "1";
+  document.getElementById("shieldSel").value = "fsh";
+  document.getElementById("cloakSel").value = "none";
+  mountedWeapons = [
+    { wpnId: "fh5", arc: "FP/FS", qty: 4 },
+    { wpnId: "fh5", arc: "A/P/S", qty: 2 },
+    { wpnId: "fp4", arc: "FA", qty: 2 }
+  ];
+  recalcShip();
+}
+function rollProcurementCheck() {
+  const clsIdx = parseInt(document.getElementById("shipClassSel").value, 10) || 0;
+  const clsObj = SHIP_CLASSES[clsIdx];
+  const cloak = CLOAKS.find(cl => cl.id === document.getElementById("cloakSel").value) || CLOAKS[0];
+  const role = document.getElementById("hullRole").value;
+
+  let baseAvail = Math.max(1, 10 - Math.floor(clsIdx / 2));
+  if (cloak.id !== "none") baseAvail = Math.max(1, baseAvail - 2);
+  if (activeFaction === "ORI" || activeFaction === "ALL") baseAvail = Math.max(1, baseAvail - 1);
+  if (role === "commercial") baseAvail = Math.min(10, baseAvail + 2);
+
+  const d10 = Math.floor(Math.random() * 10) + 1;
+  const baseCostNum = parseFloat(document.getElementById("statCost").textContent) || clsObj.baseCost;
+  const isPrototype = (activeFaction === "ALL" || d10 >= 8);
+  const overrunMult = isPrototype ? (1 + ((Math.floor(Math.random() * 4) + 1) * 0.1)) : 1.0;
+  const finalCost = (baseCostNum * overrunMult).toFixed(1);
+  const blackMarketCost = (baseCostNum * 1.65).toFixed(1);
+
+  const statusTxt = d10 <= baseAvail
+    ? `<span style="color:var(--green);font-weight:800;">APPROVED FOR CONSTRUCTION</span> (Rolled ${d10} ≤ Avail ${baseAvail}/10)`
+    : `<span style="color:var(--pink);font-weight:800;">RESTRICTED / DELAYED</span> (Rolled ${d10} > Avail ${baseAvail}/10 — Requires High-Command Waiver or Black Market)`;
+
+  const box = document.getElementById("trialsOutput");
+  box.style.display = "block";
+  box.innerHTML =
+    `<strong style="color:var(--orange);">FASA #2204 PROCUREMENT &amp; AVAILABILITY REPORT:</strong> ${statusTxt} | ` +
+    `<strong>Official Shipyard Cost:</strong> ${finalCost} MCr${isPrototype ? " (Includes Prototype/Custom Overrun)" : ""} | ` +
+    `<strong>Orion Black Market Price:</strong> ${blackMarketCost} MCr (Avail ${Math.max(1, baseAvail - 2)}/10)`;
+}
+
+function rollEngineStressTest() {
+  const warp = WARP_ENGINES.find(w => w.id === document.getElementById("warpSel").value) || WARP_ENGINES[0];
+  const warpQty = parseInt(document.getElementById("warpQty").value, 10) || 2;
+  const [normCode, emerCode] = warp.stress.split("/");
+
+  const letterToNum = ch => Math.max(2, Math.min(10, (ch.charCodeAt(0) - 64)));
+  const normLimit = letterToNum(normCode);
+  const emerLimit = letterToNum(emerCode);
+
+  const rollNorm = Math.floor(Math.random() * 10) + 1;
+  const rollEmer = Math.floor(Math.random() * 10) + 1;
+
+  const normRes = rollNorm <= normLimit
+    ? `<span style="color:var(--green);">PASS (${rollNorm} ≤ ${normCode}/${normLimit})</span>`
+    : `<span style="color:var(--pink);">STRESS DAMAGE (${rollNorm} > ${normCode}/${normLimit} — 1 Nacelle Loses 2 PU)</span>`;
+
+  const emerRes = rollEmer <= emerLimit
+    ? `<span style="color:var(--green);">PASS (${rollEmer} ≤ ${emerCode}/${emerLimit})</span>`
+    : `<span style="color:var(--pink);">ENGINE BURNOUT (${rollEmer} > ${emerCode}/${emerLimit} — Emergency Power Shutdown!)</span>`;
+
+  const box = document.getElementById("trialsOutput");
+  box.style.display = "block";
+  box.innerHTML =
+    `<strong style="color:var(--sky);">WARP STRESS TRIAL (${warpQty}x ${warp.name} — Chart ${warp.stress}):</strong> ` +
+    `<strong>Standard Cruise Check:</strong> ${normRes} | ` +
+    `<strong>Emergency Overdrive Check:</strong> ${emerRes}`;
+}
+
+initBuilder();
+</script>
+</body>
+</html>
